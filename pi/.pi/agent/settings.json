@@ -1,12 +1,74 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "defaultProvider": "ollama-cloud",
   "defaultModel": "deepseek-v4.1-flash:1017",
   "packages": [
-    "npm:pi-ollama-cloud"
+    "npm:pi-ollama-cloud",
+    "npm:pi-better-sandbox"
   ],
   "hideThinkingBlock": true,
+  "compaction": {
+    "enabled": true,
+    "modelOverrides": {
+      "ollama-cloud/deepseek-v4.1-flash:1017": {
+        "reserveTokens": 928576
+      }
+    }
+  },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-ollama-cloud\",\"scope\":\"user\"}": "0.13.1"
+  },
+  "piBetterHarness": {
+    "sandboxPermissions": {
+      "version": 1,
+      "permissions": {
+        "main": {
+          "enabled": true,
+          "projectFiles": "read-write",
+          "outsideProject": "read",
+          "storedCredentials": "off",
+          "commands": true,
+          "shell": true,
+          "commandTimeoutSeconds": null,
+          "network": true,
+          "processAccess": "read"
+        },
+        "background": {
+          "enabled": true,
+          "projectFiles": "read-write",
+          "outsideProject": "off",
+          "storedCredentials": "off",
+          "commands": true,
+          "shell": true,
+          "commandTimeoutSeconds": null,
+          "network": true,
+          "processAccess": "read"
+        },
+        "subagents": {
+          "enabled": true,
+          "projectFiles": "read-write",
+          "outsideProject": "off",
+          "storedCredentials": "off",
+          "commands": true,
+          "shell": true,
+          "commandTimeoutSeconds": null,
+          "network": true,
+          "processAccess": "read"
+        },
+        "subagentTools": {
+          "applyPatch": true,
+          "trusted": [
+            {
+              "name": "web_fetch",
+              "package": "npm:@juicesharp/rpiv-web-tools"
+            },
+            {
+              "name": "web_search",
+              "package": "npm:@juicesharp/rpiv-web-tools"
+            }
+          ]
+        }
+      }
+    }
   }
 }
