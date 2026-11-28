@@ -20,6 +20,7 @@ credentials.json
 secrets.json
 
 # Generated files
+nvim/.config/nvim/nvim.log
 opencode/.config/opencode/package-lock.json
 
 # Machine-local config
