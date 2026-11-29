@@ -26,24 +26,18 @@ brew bundle
 # unstow dotfiles
 # stow --delete */
 
-# stow all packages (agents/ is a shared source tree, not a stow package)
+# stow all packages
 stow */
 
-# or stow explicitly to exclude agents/:
-# stow alacritty aliases git ideavim librewolf linearmouse nvim opencode pi ripgrep scripts starship tmux zsh
+# or stow explicitly:
+# stow alacritty aliases git ideavim librewolf linearmouse nvim pi ripgrep scripts starship tmux zsh
 ```
 
-## Shared agents tree
+## Pi config
 
-`.agents/` is a tool-agnostic source of truth for `AGENTS.md`, `commands/`, and `skills/`.
-It is a dotdir so `stow */` skips it automatically. Each tool's package symlinks into it:
-
-- `opencode/.config/opencode/{AGENTS.md,command,skills,agents}` -> `.agents/`
-- `pi/.pi/agent/{AGENTS.md,prompts,skills}` -> `.agents/`
-
-Agent definitions in `.agents/agents/` use a superset frontmatter; opencode reads its `mode`, `temperature`, and `permission` fields and ignores the rest.
-
-Edit shared content in `.agents/` and both tools pick it up.
+`pi/.pi/agent/` is the single source of truth: `AGENTS.md`, `skills/`, `prompts/`.
+`prompts/*.md` are symlinks to `../skills/<name>/SKILL.md`, so each skill is also a slash command.
+`stow pi` links `~/.pi/agent/*` directly at these files.
 
 ```
 # cleanup neovim install if necessary
