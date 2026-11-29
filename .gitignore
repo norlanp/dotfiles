@@ -21,3 +21,6 @@ secrets.json
 
 # Generated files
 nvim/.config/nvim/nvim.log
+
+# Scratch
+/tmp/
