@@ -1,1 +1,0 @@
-../skills/ui-delight/SKILL.md

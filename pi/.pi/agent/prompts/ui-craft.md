@@ -1,1 +1,0 @@
-../skills/ui-craft/SKILL.md

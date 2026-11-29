@@ -1,1 +1,0 @@
-../skills/ui-bolder/SKILL.md
