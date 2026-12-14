@@ -1,1 +1,0 @@
-../skills/ui-harden/SKILL.md

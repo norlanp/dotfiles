@@ -1,1 +1,0 @@
-../skills/ui-quieter/SKILL.md

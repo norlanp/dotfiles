@@ -1,1 +1,0 @@
-../skills/ui-layout/SKILL.md

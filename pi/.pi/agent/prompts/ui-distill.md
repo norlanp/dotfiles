@@ -1,1 +1,0 @@
-../skills/ui-distill/SKILL.md

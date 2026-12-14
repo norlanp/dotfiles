@@ -1,1 +1,0 @@
-../skills/ui-adapt/SKILL.md
