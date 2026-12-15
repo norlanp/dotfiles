@@ -1,25 +1,47 @@
 ---
 name: review
-description: Review current changes and report concise findings; do not edit files
+description: Find real defects in a diff or across the whole repo, report them with line evidence, then fix on approval. Use for /review, code review, or an audit.
 ---
 
 # Review
 
-`/review [focus]` - Review current changes. Do not edit files.
+`/review [diff|repo] [focus]`
 
-## Workflow
+- `diff` (default) - review the working tree. Read-only, no edits, no git write, no commits.
+- `repo` - whole-project sweep, then a fix loop on approval.
+
+If arg 1 is `repo` or `all`, use repo mode. Otherwise treat the args as focus and use diff mode.
+
+## diff
 
 1. Run `git diff` and `git diff --staged`. If both are empty, review recent commits.
 2. Focus on the given focus, else correctness, security, edge cases, and error handling.
-3. Read enough surrounding context to confirm each finding is real before reporting it.
+3. Read enough surrounding context to confirm each finding is real.
+4. Report only. Do not edit files, commit, or stage.
 
-## Output
+## repo
 
-Be concise. Report findings only, not a narrative.
+Scope is the whole repo, or one path when focus names one. Read-only git allowed (`status/diff/log`). Exclude `.git/`, `node_modules/`, vendored dependencies, lockfiles, and generated output.
 
-- One line per finding: `file:line` + severity (CRITICAL/HIGH/MEDIUM/LOW) + the defect and its impact.
+1. Sweep the focus areas: security, performance, complexity, error handling, dead code, state and data flow, conventions, dependencies, test gaps, readability.
+2. Report. No findings → `APPROVED`. Otherwise write findings to `./tmp/review-todo.txt` (create the directory) as `- {severity} {issue} @file:line`, CRITICAL first, then ask: `Proceed to fix now? (recommended: yes) [Y/n]`.
+3. Fix in priority order, deleting each line as it completes: root cause, minimal targeted fix, verify. Parallel for independent items, serial for dependent ones.
+4. Re-review only if CRITICAL, HIGH, or MEDIUM were fixed. Loop at most 3 rounds. Still blocked → `CHANGES_NEEDED`.
+
+## Severity
+
+CRITICAL - must fix now | HIGH - fix before merge | MEDIUM - should fix soon | LOW - suggestion (max 5).
+
+CRITICAL, HIGH, and MEDIUM need a verifiable defect. LOW is a suggestion.
+
+## Finding format
+
+- One line: `file:line` + severity + the defect and its impact.
 - Group by severity, highest first.
-- No preamble, no summary of what changed, no praise, no restating the diff or the code.
 - Drop findings you cannot tie to a specific line with real evidence.
+- No preamble, no summary of what changed, no praise, no restating the diff or the code.
 - If nothing is wrong, say so in one line.
-- Do not edit files.
+
+## Boundaries
+
+Docs go to `/docs`, structure to `/improve-code`, root-cause hunting to `/debug`, behaviour proof to `/verify`. No pushing, no amending published commits.
