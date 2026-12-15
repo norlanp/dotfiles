@@ -79,6 +79,10 @@ Severity: High = broken/contradictory/invalid, Medium = missing/stale/orphan/non
 
 Use sub-agents only for `/docs full`, and only when the harness offers them; otherwise run the same inventory and checks serially in this session. Sub-agents must not ask questions; assume low-risk ambiguity and state it. Fix agents skip ambiguous writes.
 
+## Handoff from `/verify`
+
+When a feature's intent changed or its docs contradict fixed behaviour, scope `/docs` to that doc and reconcile it before the recipe is re-driven. Never add feature rows the recipe map proposed; features come from evidence, not from the verification skill.
+
 ## Reconciliation Flow
 
 When structure doesn't match canonical:

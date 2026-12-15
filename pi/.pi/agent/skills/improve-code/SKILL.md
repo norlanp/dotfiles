@@ -40,6 +40,8 @@ Downweight structure findings when the scope is a single file, a script, or code
 
 ## Scope
 
+Handoff from `/verify`, `/debug`, or `/correct`: the named slice and the friction that caused the defect are the scope; treat its files as the path arg. Treat a repeated defect as a signal that the slice lets the mistake back in - prefer the structural fix that makes it impossible over a one-off patch.
+
 Path arg → scan that only. Else count source files (exclude `.git/`, `node_modules/`, `dist/`, `build/`, `vendor/`, lockfiles, generated): ≤500 → whole repo; >500 → `git diff` vs base (`origin/main`, `origin/master`, `main`, `master` in order; fallback `HEAD~1..HEAD`; if no `HEAD~1`, `HEAD`). Zero → `NOTHING TO REVIEW`, stop.
 
 ## Exclusions (auto-skip)

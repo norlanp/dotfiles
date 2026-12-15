@@ -16,8 +16,22 @@ Read-only git allowed (`git diff`, recent commits). No write/destructive git.
 1. **Investigate** - Read errors fully, reproduce reliably, check recent changes, trace data flow to source
 2. **Analyze** - Find working examples in codebase, compare against broken, list every difference
 3. **Hypothesize** - State one specific hypothesis, test minimally (smallest change, one variable)
-4. **Implement** - Failing test first for meaningful code, single targeted fix, verify no regressions. User-facing behaviour goes to `/verify` when the project has a verification skill.
+4. **Implement** - Failing test first for meaningful code, single targeted fix, verify no regressions. A user-facing fix is not done until the `/verify` recipe for the affected feature re-drives clean with fresh evidence; hand back with the slug, not a summary.
 
 If 3+ fixes fail, STOP and question the architecture. Discuss with user before continuing.
+
+## Handoff from `/verify`
+
+Accept: slug, expected state, broken state, evidence for two independent observations, harness command. Missing any of them → ask before investigating. Do not rewrite the drive recipe or the test to match the current behaviour.
+
+## Repeat defects
+
+Same area, second defect or second fix for the same friction → after this fix, run `/correct` on that area; it owns the ladder and its commit. Record that it was a repeat.
+
+## Boundaries
+
+- Behaviour proof → `/verify` (re-drive the recipe after the fix).
+- Docs contradicting fixed behaviour → `/docs`; never edit `docs/` here.
+- Structural cause found during analysis → `/improve-code`, named as a candidate.
 
 Aligns with AGENTS.md: fail fast, surface errors early.

@@ -75,8 +75,22 @@ Prove it before handing over: launch, doctor, drive one mapped feature, capture 
    - Doctor before the first drive, again after any failed drive, and on every fresh session. When doctor cannot see the failure (a wedged UI on a healthy process), reset to a known state or relaunch. Do not hope.
    - Evidence captured so far survives every cleanup, checked at its named location.
    - Nothing a drive started outlives that drive. Clean failed-run residue whether the session is stuck, exited, or shared; for a shared instance clean the residue, not the instance.
-5. **Triage** - wrong user-POV description is drift: fix the map. Working behaviour the harness cannot drive is a harness gap: fix it, then re-drive. Behaviour the app no longer does is a regression: report it and keep the map describing intent. Never rewrite the map to match the bug. A recipe for a feature that no longer exists is deleted only after `/docs` marks its row `removed`.
+5. **Triage** - wrong user-POV description is drift: fix the map. Working behaviour the harness cannot drive is a harness gap: fix it, then re-drive. Behaviour the app no longer does is a regression: keep the map describing intent and delegate it (see Delegate). Never rewrite the map to match the bug. A recipe for a feature that no longer exists is deleted only after `/docs` marks its row `removed`.
 6. **Report** - one of `clean`, `changed`, `blocked`, plus features covered, unreachable prerequisites with the route attempted, confirmed drift, and outcome. For `all`, include a table: `slug | outcome | evidence | drift`, one row per active feature, and never stop at the first failure - finish the sweep, then report every failure.
+
+## Delegate
+
+A regression is not fixed here: `verify` owns the map, not the product. Hand the failing journey off, then re-drive the recipe yourself. A fix is not accepted until a re-drive captures fresh evidence.
+
+A journey without a recipe cannot be re-driven, so write the recipe first and delegate after it.
+
+**Repro gate.** Delegate a defect only after confirming it: name the expected and the broken final state, reset enough state to make a second attempt independent, and observe the same failure twice through the real path. A single observation is not enough: tighten conditions, retry once, else report the feature `blocked` with what was observed. State inspection may confirm a repro, never inject the failure. No confirmed repro, no handoff.
+
+- **Broken feature** → `/debug`. Handoff carries: feature slug, expected state, broken state, evidence paths for both observations, harness command that reproduces it. `/debug` finds the root cause and fixes it; nothing is fixed here.
+- **Structural cause** → `/improve-code`, after the defect is fixed. Name the files and the friction that made the defect likely; scope `/improve-code` to the slice.
+- **Intent changed or docs now contradict behaviour** → `/docs`. Never edit `docs/` here.
+
+If a delegate cannot fix it, the feature reports `blocked` with the defect and the handoff target. Never weaken the recipe, the harness, or the app to turn a failure into a pass.
 
 ## Proof standards
 
@@ -89,8 +103,8 @@ Prove it before handing over: launch, doctor, drive one mapped feature, capture 
 
 ## Scope
 
-Edit only the verification skill's own directory: its `SKILL.md`, `features/`, and the harness scripts it owns. Never edit product code or `docs/` during a check; doc changes go through `/docs`. Evidence and scratch notes go outside the repo or in a gitignored path, and survive teardown.
+Edit only the verification skill's own directory: its `SKILL.md`, `features/`, and the harness scripts it owns. `verify` itself never edits product code or `docs/`; defects go through `/debug`, structure through `/improve-code`, doc changes through `/docs`. Evidence and scratch notes go outside the repo or in a gitignored path, and survive teardown.
 
 ## Failure
 
-No user-facing surface → say `NOTHING TO VERIFY` and stop. Instance will not start → fix the launch path or report the exact failing step; a skill that cannot launch is the finding. Never kill a shared instance you did not start, and never kill by process name. `/kill-servers` exists for an explicit user request, not for verification cleanup.
+No user-facing surface → say `NOTHING TO VERIFY` and stop. Instance will not start → fix the launch path or report the exact failing step; a skill that cannot launch is the finding. A blocked launch caused by product code is a defect: delegate it to `/debug` with the failing step. Never kill a shared instance you did not start, and never kill by process name. `/kill-servers` exists for an explicit user request, not for verification cleanup.
