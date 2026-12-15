@@ -26,7 +26,7 @@ Look for extraction opportunities:
 - **Type styles**: repeated font-size + weight + line-height combos
 - **Animation patterns**: repeated easing, duration, keyframe combos
 
-Only extract things used 3+ times with same intent. Premature abstraction is worse than duplication.
+Only extract things used 3+ times with same intent. A UI component earns a higher bar than the 2-consumer floor for shared code in `/improve-code`, because it costs more to own. Premature abstraction is worse than duplication.
 
 ### Step 3: Plan Extraction
 
