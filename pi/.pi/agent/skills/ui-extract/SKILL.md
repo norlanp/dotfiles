@@ -1,6 +1,7 @@
 ---
 name: ui-extract
 description: Pull reusable components and tokens into the design system
+disable-model-invocation: true
 ---
 
 # UI Extract

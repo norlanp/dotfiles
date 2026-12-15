@@ -3,6 +3,7 @@ name: cmt
 description: >
   Commit logical changes in the working tree as one or more focused commits.
   Use when the user runs /cmt, says "commit", "commit this", or asks to create a commit.
+disable-model-invocation: true
 ---
 
 # Cmt

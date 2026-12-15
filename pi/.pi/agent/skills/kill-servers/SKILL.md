@@ -1,6 +1,7 @@
 ---
 name: kill-servers
 description: Kill dev servers started from CWD
+disable-model-invocation: true
 ---
 
 # Kill Servers
