@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Install a pinned Playwright plus the Chromium headless shell into the current
+# project directory.
+#
+#   pw-install [version]
+#
+# Without a version, installs the latest published release.
+
+version="${1:-$(npm view playwright version)}"
+if [ -z "$version" ]; then
+    echo "pw-install: could not resolve latest playwright version" >&2
+    exit 1
+fi
+
+if [ ! -f package.json ]; then
+    echo "pw-install: no package.json in $(pwd)" >&2
+    exit 1
+fi
+
+if [ -f pnpm-lock.yaml ]; then
+    pnpm add --save-dev --save-exact "playwright@$version"
+elif [ -f bun.lock ] || [ -f bun.lockb ]; then
+    bun add --dev --exact "playwright@$version"
+else
+    npm install --save-dev --save-exact "playwright@$version"
+fi
+
+./node_modules/.bin/playwright install chromium --only-shell
+echo "pw-install: playwright@$version ready in $(pwd)"

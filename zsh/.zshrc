@@ -10,7 +10,7 @@ export POETRY_VIRTUALENVS_IN_PROJECT=1
 # for some reason
 # export EDITOR=nvim
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/scripts:$PATH"
 
 #set history size
 export HISTSIZE=10000
