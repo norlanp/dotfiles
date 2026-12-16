@@ -44,4 +44,4 @@ CRITICAL, HIGH, and MEDIUM need a verifiable defect. LOW is a suggestion.
 
 ## Boundaries
 
-Docs go to `/docs`, structure to `/improve-code`, root-cause hunting to `/debug`, behaviour proof to `/verify`. No pushing, no amending published commits.
+Docs go to `/docs`, structure to `/improve-code`, root-cause hunting to `/rootcause`, behaviour proof to `/verify`. No pushing, no amending published commits.

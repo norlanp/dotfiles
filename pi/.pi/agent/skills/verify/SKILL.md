@@ -86,7 +86,7 @@ A journey without a recipe cannot be re-driven, so write the recipe first and de
 
 **Repro gate.** Delegate a defect only after confirming it: name the expected and the broken final state, reset enough state to make a second attempt independent, and observe the same failure twice through the real path. A single observation is not enough: tighten conditions, retry once, else report the feature `blocked` with what was observed. State inspection may confirm a repro, never inject the failure. No confirmed repro, no handoff.
 
-- **Broken feature** → `/debug`. Handoff carries: feature slug, expected state, broken state, evidence paths for both observations, harness command that reproduces it. `/debug` finds the root cause and fixes it; nothing is fixed here.
+- **Broken feature** → `/rootcause`. Handoff carries: feature slug, expected state, broken state, evidence paths for both observations, harness command that reproduces it. `/rootcause` finds the root cause and fixes it; nothing is fixed here.
 - **Structural cause** → `/improve-code`, after the defect is fixed. Name the files and the friction that made the defect likely; scope `/improve-code` to the slice.
 - **Intent changed or docs now contradict behaviour** → `/docs`. Never edit `docs/` here.
 
@@ -103,8 +103,8 @@ If a delegate cannot fix it, the feature reports `blocked` with the defect and t
 
 ## Scope
 
-Edit only the verification skill's own directory: its `SKILL.md`, `features/`, and the harness scripts it owns. `verify` itself never edits product code or `docs/`; defects go through `/debug`, structure through `/improve-code`, doc changes through `/docs`. Evidence and scratch notes go outside the repo or in a gitignored path, and survive teardown.
+Edit only the verification skill's own directory: its `SKILL.md`, `features/`, and the harness scripts it owns. `verify` itself never edits product code or `docs/`; defects go through `/rootcause`, structure through `/improve-code`, doc changes through `/docs`. Evidence and scratch notes go outside the repo or in a gitignored path, and survive teardown.
 
 ## Failure
 
-No user-facing surface → say `NOTHING TO VERIFY` and stop. Instance will not start → fix the launch path or report the exact failing step; a skill that cannot launch is the finding. A blocked launch caused by product code is a defect: delegate it to `/debug` with the failing step. Never kill a shared instance you did not start, and never kill by process name. `/kill-servers` exists for an explicit user request, not for verification cleanup.
+No user-facing surface → say `NOTHING TO VERIFY` and stop. Instance will not start → fix the launch path or report the exact failing step; a skill that cannot launch is the finding. A blocked launch caused by product code is a defect: delegate it to `/rootcause` with the failing step. Never kill a shared instance you did not start, and never kill by process name. `/kill-servers` exists for an explicit user request, not for verification cleanup.

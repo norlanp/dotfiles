@@ -37,7 +37,7 @@ A correction whose rule already exists in `AGENTS.md` or `docs/` but has nothing
 
 ## Boundaries
 
-Defects and root cause → `/debug`. Structure proposals → `/improve-code`. Doc content → `/docs`. Never weaken a verify recipe or test to make a check pass.
+Defects and root cause → `/rootcause`. Structure proposals → `/improve-code`. Doc content → `/docs`. Never weaken a verify recipe or test to make a check pass.
 
 ## Report
 

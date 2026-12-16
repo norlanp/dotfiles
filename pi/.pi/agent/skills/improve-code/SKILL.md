@@ -40,7 +40,7 @@ Downweight structure findings when the scope is a single file, a script, or code
 
 ## Scope
 
-Handoff from `/verify`, `/debug`, or `/correct`: the named slice and the friction that caused the defect are the scope; treat its files as the path arg. Treat a repeated defect as a signal that the slice lets the mistake back in - prefer the structural fix that makes it impossible over a one-off patch.
+Handoff from `/verify`, `/rootcause`, or `/correct`: the named slice and the friction that caused the defect are the scope; treat its files as the path arg. Treat a repeated defect as a signal that the slice lets the mistake back in - prefer the structural fix that makes it impossible over a one-off patch.
 
 Path arg → scan that only. Else count source files (exclude `.git/`, `node_modules/`, `dist/`, `build/`, `vendor/`, lockfiles, generated): ≤500 → whole repo; >500 → `git diff` vs base (`origin/main`, `origin/master`, `main`, `master` in order; fallback `HEAD~1..HEAD`; if no `HEAD~1`, `HEAD`). Zero → `NOTHING TO REVIEW`, stop.
 
@@ -104,7 +104,7 @@ Scope too large to walk in one pass → narrow once (changed files only) and not
 
 ## Out of scope (YAGNI)
 
-No proposing interfaces in Phase 3, code mods (recommending interface comments is in scope; writing them is a code mod), running tests/build/lint, numerical scoring, cross-run tracking, perf/security/correctness bugs (→ `/debug`), driving the app or proving behaviour (→ `/verify`), forcing layers on layerless code - if there is no structure at all (`NOTHING TO REVIEW - no architectural layering detected`), stop; the structure lens downweights, it does not impose a layout, auto-creating ADRs, parallel exploration passes, wholesale re-architecture or greenfield layout rewrites (propose the smallest move that removes the named friction), speculative `shared` modules with one or zero consumers.
+No proposing interfaces in Phase 3, code mods (recommending interface comments is in scope; writing them is a code mod), running tests/build/lint, numerical scoring, cross-run tracking, perf/security/correctness bugs (→ `/rootcause`), driving the app or proving behaviour (→ `/verify`), forcing layers on layerless code - if there is no structure at all (`NOTHING TO REVIEW - no architectural layering detected`), stop; the structure lens downweights, it does not impose a layout, auto-creating ADRs, parallel exploration passes, wholesale re-architecture or greenfield layout rewrites (propose the smallest move that removes the named friction), speculative `shared` modules with one or zero consumers.
 
 ## Edge cases
 

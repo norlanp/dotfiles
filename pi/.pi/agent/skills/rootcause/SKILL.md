@@ -1,11 +1,11 @@
 ---
-name: debug
+name: rootcause
 description: Systematic root cause analysis. No fixes without investigation
 ---
 
-# Debug
+# Root cause
 
-`/debug [issue-description]`
+`/rootcause [issue-description]`
 
 **Iron Law: NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST.**
 
