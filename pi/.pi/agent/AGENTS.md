@@ -37,6 +37,11 @@ When refactoring: ensure core requirement tests exist first, verify behavior unc
 - Sanitize all external input - never trust user data, env vars, API responses
 - Pin dependencies - exact versions, no ranges
 
+## Web UI testing
+
+- Headless Playwright only; install in project root with `pw-install`
+- Launch with `chromium.launch()`, close in `finally`, scripts in `./tmp/`
+
 ## Python
 
 - Use `uv` for packages, venvs, scripts; `uvx` for impromptu dependencies
