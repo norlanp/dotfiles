@@ -14,11 +14,6 @@ if [ -z "$version" ]; then
     exit 1
 fi
 
-if [ ! -f package.json ]; then
-    echo "pw-install: no package.json in $(pwd)" >&2
-    exit 1
-fi
-
 if [ -f pnpm-lock.yaml ]; then
     pnpm add --save-dev --save-exact "playwright@$version"
 elif [ -f bun.lock ] || [ -f bun.lockb ]; then
