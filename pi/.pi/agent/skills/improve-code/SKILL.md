@@ -6,71 +6,81 @@ disable-model-invocation: true
 
 # Improve Code
 
-`/improve-code [path] [--arch=monolith|distributed|serverless] [--html]` - Read-only audit → report of **deepening opportunities** (shallow modules → deep; scattered features → self-contained slices) → grilling loop on user's pick. No code mods in audit. Invocation implies read-only git approval (`status/diff/log`); no git write without separate confirmation.
+`/improve-code [path] [--arch=monolith|distributed|serverless] [--html]` - read-only audit → report of **deepening opportunities** (shallow modules → deep; scattered features → self-contained slices) → grilling loop on the user's pick. No code mods; invocation implies read-only git (`status/diff/log`), no git writes without separate confirmation.
 
 ## Vocabulary (use exactly - no "component/service/API/boundary")
 
-**Module** - interface + implementation (function/class/package/slice). **Interface** - everything a caller must know: signature, invariants, ordering, errors, config, perf. **Implementation** - module body. **Depth** - behaviour per unit of interface; **deep** = small interface + lots of behaviour, **shallow** = interface ≈ implementation. **Seam** - alter behaviour without editing in that place; where the interface lives. **Adapter** - concrete thing at a seam (role, not substance). **Leverage** - callers' gain from depth. **Locality** - maintainers' gain (change/bugs/knowledge concentrate). **Leakage** - two modules that must agree on the same design decision (a secret not hidden). **Pass-through** - a method/variable that only forwards its arguments, hiding nothing.
+**Module** - interface + implementation (function/class/package/slice). **Interface** - everything a caller must know: signature, invariants, ordering, errors, config, perf. **Implementation** - module body. **Depth** - behaviour per unit of interface; **deep** = small interface + much behaviour, **shallow** = interface ≈ implementation. **Seam** - change behaviour without editing there. **Adapter** - concrete role at a seam. **Leverage** - caller's gain from depth. **Locality** - maintainer's gain: change/bugs/knowledge concentrate. **Leakage** - two modules must agree on one design decision. **Pass-through** - forwards arguments, hides nothing.
 
-**Feature** - one capability and everything it owns: entry point, logic, state, tests. **Slice** - the directory package holding exactly one feature. **Shared** - code with no feature owner, importable by any slice. **Dependency direction** - the permitted orientation of imports between slices (and between slices and shared).
+**Feature** - one capability and all it owns: entry point, logic, state, tests. **Slice** - directory package holding one feature. **Shared** - code with no feature owner, importable by any slice. **Dependency direction** - permitted import orientation between slices and to shared.
 
 ## Principles
 
-Depth is a property of the **interface**, not implementation. **Deletion test:** delete it - complexity vanishes (pass-through) or concentrates across N callers (earning keep)? **Interface is the test surface:** testing past it = wrong shape. **One adapter = hypothetical seam, two = real** - don't introduce unless something varies.
+Depth is an interface property. **Deletion test:** delete it - does complexity vanish (pass-through) or concentrate across N callers (earning keep)? **Interface is the test surface** - testing past it means wrong shape. **One adapter = hypothetical seam, two = real** - don't introduce unless something varies.
 
-**Structure:** organise by feature, not by layer. A slice is self-contained: its files, its tests, its wiring - delete the directory and the capability is gone. Slices depend in one direction (slice → shared, or slice → slice following an acyclic order); two slices agreeing on a shared shape is leakage, and the missing abstraction boundary belongs in `shared`, not copied into both. Layers (`controllers/ services/ models/`) that scatter one feature across N directories destroy locality and are the main structural finding - not a style preference. Shared code must earn its place: a module there needs ≥2 real slice consumers, not speculatively 2.
+**Structure:** organise by feature, not layer. A slice is self-contained - delete the directory and the capability is gone. Imports flow one way (slice → shared, or acyclic slice → slice). Where two slices must agree, put the abstraction in `shared`; don't copy it. Layer directories (`controllers/ services/ models/`) scattering one feature across N directories destroy locality - the main structural finding. `shared` must earn its place: ≥2 real consumers.
 
-**Information hiding:** a module owns a design decision; if two modules must agree on one, neither hides it and every change ripples twice. **Pull complexity downward:** when a caller is complex, move the complexity below the seam - not up into callers, not spread across siblings. **Define errors out of existence:** prefer a shape where the error case cannot occur (idempotence, aggregated exceptions, masking at the boundary) over one that adds error paths to the interface. **Somewhat general-purpose:** general enough to hide the mechanism, no speculative hooks.
+**Boundary rule:** framework, DB, and IO imports inside slice logic are leakage - the architecture pattern decides where the seam sits.
+
+**Information hiding:** a module owns a design decision; two modules agreeing on one means neither hides it. **Pull complexity downward** - move caller complexity below the seam. **Define errors out of existence** - prefer shapes where the error cannot occur (idempotence, aggregation, boundary masking) over new error paths. **Somewhat general-purpose** - hide the mechanism, no speculative hooks.
 
 ## Architecture pattern
 
-Auto-detect (package layout, Dockerfile/compose, framework, entry points) or `--arch`. Print at report top with confidence. Tunes seam-vs-leak: **monolith** - HTTP in logic = leak, seam is in-process. **distributed** - inter-service HTTP = seam; flag only within-service. **serverless** - function boundary = seam; downweight "shallow". Low-confidence → default `monolith`, note in header.
+Auto-detect from package layout, Dockerfile/compose, framework, entry points, or use `--arch`; print at report top with confidence (low → default `monolith`, note). Tunes seam-vs-leak: **monolith** - HTTP in logic = leak; seam is in-process. **distributed** - inter-service HTTP = seam; flag only within-service. **serverless** - function boundary = seam; downweight "shallow".
 
 ## Structure lens
 
-Applies to every pass regardless of `--arch`. Map the current layout: slice-per-feature, layer-per-type, mixed, or flat. Then check, in this order:
+Every pass, regardless of `--arch`. Map current layout (slice-per-feature, layer-per-type, mixed, flat), then check in order:
 
-1. **Ownership** - does every file have one feature owner? Files that serve several features are either shared (name and place them there) or a missing boundary.
-2. **Self-containment** - can you name a feature and find all its code, tests, and wiring in one place? Scattered feature = finding for the report.
-3. **Dependency direction** - do imports point one way? Cycles between slices, or a slice importing another's internals instead of its interface, are seam leaks at the directory level.
-4. **Boundary placement** - where two slices must agree, is there an abstraction (interface, event, port) at the shared edge, or do they import each other directly?
-5. **Granularity** - slices that are one-function thin gain nothing; merge candidates are as valid as split candidates.
+1. **Ownership** - one feature owner per file? Multi-feature files are `shared` or a missing boundary.
+2. **Self-containment** - all of a feature's code, tests, and wiring findable in one place? Scattered = finding.
+3. **Dependency direction** - imports one way, no slice cycles, no reaching into another slice's internals?
+4. **Boundary placement** - abstraction at the shared edge (interface, event, port), or direct imports?
+5. **Granularity** - one-function-thin slices are merge candidates.
 
-Downweight structure findings when the scope is a single file, a script, or code with no user-facing features (library, CLI tool internals) - note the reduced relevance rather than forcing slices.
+Downweight for a single file, script, or featureless code (library, CLI internals); note the reduced relevance.
+
+## Pattern lens
+
+Refactoring.guru / GoF patterns are **naming vocabulary for a shape you already have evidence for**, not a checklist. Name one only after friction and hidden decision are clear; the deletion test still runs on anything introduced. No friction → not a candidate; prefer the deeper module with no extra indirection.
+
+Structural: subsystem entry → **Facade**; incompatible seam → **Adapter**; independent variation → **Bridge**; whole-part trees → **Composite**; wrapping adds one responsibility → **Decorator**; bulk shared state → **Flyweight**; guard/lazy/remote access → **Proxy**. Behavioral: interchangeable behaviour → **Strategy**; internal-state-driven → **State**; if/switch over operations/types → **Command**, **Visitor**, **Chain of Responsibility**; slice notification → **Observer**; many-to-many → **Mediator**; traversal over collection → **Iterator**; snapshot/restore → **Memento**; skeleton with varying steps → **Template Method**.
 
 ## Scope
 
-Handoff from `/verify`, `/rootcause`, or `/correct`: the named slice and the friction that caused the defect are the scope; treat its files as the path arg. Treat a repeated defect as a signal that the slice lets the mistake back in - prefer the structural fix that makes it impossible over a one-off patch.
+Handoff from `/verify`, `/rootcause`, or `/correct`: the named slice and the friction that caused the defect are the scope (treat its files as the path arg); a repeated defect signals a slice that lets the mistake back in - prefer the structural fix that makes it impossible over a patch.
 
-Path arg → scan that only. Else count source files (exclude `.git/`, `node_modules/`, `dist/`, `build/`, `vendor/`, lockfiles, generated): ≤500 → whole repo; >500 → `git diff` vs base (`origin/main`, `origin/master`, `main`, `master` in order; fallback `HEAD~1..HEAD`; if no `HEAD~1`, `HEAD`). Zero → `NOTHING TO REVIEW`, stop.
+Path arg → that only. Else count source files (exclude `.git/`, `node_modules/`, `dist/`, `build/`, `vendor/`, lockfiles, generated): ≤500 → whole repo; >500 → `git diff` vs base (`origin/main`, `origin/master`, `main`, `master`; fallback `HEAD~1..HEAD`, then `HEAD`).
 
 ## Exclusions (auto-skip)
 
-Tests (`*.test.*`, `*.spec.*`, `__tests__/`, `tests/`, `*_test.go`), migrations (`migrations/`, `*.migration.*`), scripts (`scripts/`, `bin/`), config (`.config/`, `*.config.*`, root `*.json/yaml/toml`), generated (`generated/`, `dist/`, `build/`, `.next/`, `gen/`, header markers), vendored (`vendor/`, `node_modules/`, `third_party/`). Unclassifiable modules → skip silently.
+Tests (`*.test.*`, `*.spec.*`, `__tests__/`, `tests/`, `*_test.go`), migrations, `scripts/`, `bin/`, config (`.config/`, `*.config.*`, root `*.json/yaml/toml`), generated (`generated/`, `dist/`, `build/`, `.next/`, `gen/`, header markers), vendored (`vendor/`, `node_modules/`, `third_party/`). Unclassifiable modules → skip silently.
 
 ## Flow
 
 ### 1. Context
 
-**Feature inventory:** `docs/features.md` rows first, else the verify map's recipe filenames, else features inferred from routes, commands, and menus.
-
-**Glossary:** first of `docs/glossary.md` / `terminology.md` / `domain.md` (case-insensitive) = domain vocabulary. None → note, proceed without. **ADRs:** `docs/adr/` or `docs/decisions/`, read any in touched area, don't re-litigate; surface conflicts only if friction warrants reopening, mark in card. **Pattern:** auto-detect or `--arch`, print with confidence.
+**Features:** `docs/features.md` rows, else the verify map's recipe filenames, else inferred from routes, commands, menus. **Glossary:** first of `docs/glossary.md` / `terminology.md` / `domain.md` (case-insensitive), else note and proceed. **ADRs:** `docs/adr/` or `docs/decisions/` in the touched area - read any there, don't re-litigate; surface a conflict only if friction warrants reopening, mark on the candidate.
 
 ### 2. Explore
 
-Walk the scope yourself with `rg`/`read`/`bash` (batch wide scopes through `codemode` when it is enabled, otherwise parallel `rg` and `read` calls). Walk it organically, feel friction, no rigid heuristics. Look for: features scattered across layer directories (structure lens 1-2); cyclic or internals-reaching imports (lens 3); two slices duplicating a decision that belongs in `shared` (lens 4); slices too thin to own anything (lens 5); concept-bouncing across small modules (no locality); shallow modules; pure-for-testability extracts where bugs hide in call sites (no locality); seam leaks; untested/hard-to-test-through-interface; cross-layer calls the pattern says should be seamed. Also hunt: information leakage (two modules agreeing on one decision); pass-through methods/variables; complexity sitting in callers that belongs below the seam; error paths that could be defined out of existence; interface comments that are missing or restate the implementation. Apply **deletion test** to suspects - for structural candidates, apply it to the slice: delete the directory, is the capability gone or is it still threaded through siblings?
+Walk the scope yourself with `rg`/`read`/`bash` (batch wide scopes via `codemode` if enabled, else parallel calls) - organically, no rigid heuristics. Apply the structure lens, pattern lens, and principles, plus: concept-bouncing across small modules; pure-for-testability extracts whose bugs hide at call sites; untestable or hard-to-test-through-interface code; cross-layer calls the architecture pattern says should be seamed; interface comments missing or restating implementation. Misapplied patterns count: an indirection that no longer varies (adapter for one implementation, decorator adding nothing) fails the deletion test. Run the deletion test on every suspect - for structural candidates delete the slice directory: capability gone, or still threaded through siblings?
 
 ### 3. Report
 
-**Default:** simple report rendered directly in the terminal/agent screen. Each candidate as a block: **Files** | **Problem** (vocab terms) | **Hidden decision** (what the module should own) | **Solution** (plain English) | **Benefits** (depth+leverage+locality+testability) | **Strength** (`Strong`/`Worth exploring`/`Speculative`). Structural candidates use the same block, with **Files** = the slice(s) involved and **Solution** = the target layout (current → target directory tree, kept small). Rank by depth gained (deletion-test survivors first), not by file order; interleave structural and module findings rather than grouping by kind. Glossary vocab for domain, this skill's for architecture. End with **Top recommendation**. Don't propose interfaces yet. Ask which to explore as a short numbered list of one-line candidate names, top recommendation marked `(recommended)` - no re-explaining the candidates.
+Render directly in the terminal. Each candidate is a block:
 
-**`--html` flag** (opt-in): if the user passes `--html` (or asks for an HTML report), generate a self-contained HTML file to `$TMPDIR` (fallback `/tmp`/`%TEMP%`): `improve-code-<timestamp>.html`. Open it (`open`/`xdg-open`/`start`). Tell user absolute path. Tailwind via CDN for layout, Mermaid via CDN for graph-shaped, hand-built divs/SVG for editorial. Each candidate: before/after visualisation; include the same fields as the terminal block plus a **Before/After** section.
+**Files** | **Problem** (vocab) | **Hidden decision** (what the module should own) | **Solution** (plain English; name the pattern only when one genuinely fits) | **Benefits** (depth+leverage+locality+testability) | **Strength** (`Strong`/`Worth exploring`/`Speculative`)
+
+Structural candidates use the same block: **Files** = slice(s), **Solution** = current → target tree (small). Rank by depth gained (deletion-test survivors first), interleaving structural and module findings. Domain in glossary vocab, architecture in this skill's vocab. End with **Top recommendation**; don't propose interfaces yet. Then ask which to explore as a numbered list of one-line names, top marked `(recommended)` - no re-explaining.
+
+`--html`: self-contained `improve-code-<timestamp>.html` in `$TMPDIR` (fallback `/tmp`, `%TEMP%`), open it, tell the path; same fields + **Before/After** visualisation; Tailwind and Mermaid via CDN, hand-built divs/SVG for editorial.
 
 ### 4. Grilling
 
-Interactive loop on the picked candidate, **one question at a time**, no code mods, stop when the shape is decided or the user stops.
+One question at a time on the picked candidate; no code mods; stop when the shape is decided or the user stops.
 
-Question style: brief and scannable. One-line question in plain words, no preamble or restating context. Enumerate choices as a short numbered list, each ≤6 words, one choice marked `(recommended)`. Every question carries a suggestion - for closed questions that is the recommendation; for open ones add a `Suggested: <answer>`. Never ask a question without a suggested default. Example:
+Question style: one-line question in plain words, no preamble or restating context. Choices as a short numbered list, each ≤6 words, one marked `(recommended)`. Every question carries a suggestion - closed questions via the recommendation, open ones via `Suggested: <answer>`.
 
 ```
 Q1. What must not change?
@@ -80,32 +90,30 @@ Q1. What must not change?
 Suggested: 1 - keeps callers untouched.
 ```
 
-Build a design tree:
+Design tree, in order (compare two shapes on depth, decisions hidden, error surface, caller code deleted):
 
-1. **Constraints** - what must not change: public surface, data model, deploy shape, performance envelope, existing tests that encode behaviour.
-2. **Dependencies** - callers, callees, shared state, ordering and lifetime assumptions.
-3. **Deepened shape** - the smaller interface hiding more behaviour: what callers pass in, what errors/invariants it now owns, what design decision it hides, what moves behind the seam.
-4. **Second shape** - design it twice: a materially different shape for the same problem, sketched before choosing. Compare on depth, decisions hidden, error surface, and caller code deleted.
-5. **Pull it down** - one pass asking what complexity currently in callers moves below the seam, and which error paths can be defined out of existence.
-6. **Behind-seam** - what varies and stays hidden; one adapter = hypothetical, two = real.
-7. **Surviving tests** - which existing tests still map onto the new interface, which test the old shape and must be rewritten, what becomes untestable (that's the shape being wrong).
-8. **Slice boundary** (structural candidates) - what exactly moves into the slice, what stays shared and why, which imports the new direction forbids, how the old call sites are rewired, and whether a cycle appears where none existed.
-9. **Deletion test** - run it on each proposed new module or slice before accepting it.
+1. **Constraints** - what must not change (API, data, deploy, perf, behaviour tests).
+2. **Dependencies** - callers, callees, shared state, ordering/lifetime.
+3. **Deepened shape** - smaller interface, more hidden behaviour: inputs, owned errors/invariants, hidden decision, what moves behind the seam.
+4. **Second shape** - sketch a materially different design before choosing; pattern-named or plainer?
+5. **Pull down** - caller complexity moving below the seam; error paths defined out of existence.
+6. **Behind the seam** - what varies and stays hidden; a second adapter earns the seam.
+7. **Surviving tests** - tests on the new interface, old-shape tests to rewrite, anything untestable (wrong shape).
+8. **Slice boundary** (structural) - what moves in, what stays shared and why, forbidden imports, rewiring, new cycles.
+9. **Deletion test** - run on each proposed new module or slice.
 
-Inline artefacts: new term → add to `docs/glossary.md` (create lazily if none); sharpened term → update; load-bearing rejection → offer ADR only if hard-to-reverse + surprising + real trade-off.
+Inline artefacts: new term → the project glossary (create `docs/glossary.md` lazily); sharpened term → update; load-bearing rejection → offer an ADR only if hard-to-reverse + surprising + real trade-off.
 
-## Explore pass contract
+## Stops and notes
 
-No user prompts mid-pass, no escalation, assume-and-proceed on low-risk reversible ambiguity (record assumptions), missing context → "insufficient context" notes, findings only in the final report.
-
-## Failure handling
-
-Scope too large to walk in one pass → narrow once (changed files only) and note it; still blocked → `CHANGES_NEEDED` + missing-context list. HTML write fails (when `--html`) → Markdown in terminal + note. No opener → print path. Not a repo → skip adaptive scope, scan whole/path arg, note reduced confidence.
+- Empty repo or zero source files → `NOTHING TO REVIEW`, stop.
+- Whole-repo pass with no architectural layering at all → `NOTHING TO REVIEW - no architectural layering detected`, stop (a path arg still gets module candidates).
+- Scope too large → narrow once to changed files and note it; still blocked → `CHANGES_NEEDED` + missing-context list.
+- Mid-pass: no prompts or escalation; assume-and-proceed on low-risk reversible ambiguity (record assumptions); missing context → "insufficient context" note; findings only in the final report.
+- Not a repo → scan path/whole, note reduced confidence. No `docs/` → skip glossary/ADR, note.
+- Single-file path → 0-1 candidates. No pick → end after report.
+- HTML write fails → Markdown + note. No opener → print path.
 
 ## Out of scope (YAGNI)
 
-No proposing interfaces in Phase 3, code mods (recommending interface comments is in scope; writing them is a code mod), running tests/build/lint, numerical scoring, cross-run tracking, perf/security/correctness bugs (→ `/rootcause`), driving the app or proving behaviour (→ `/verify`), forcing layers on layerless code - if there is no structure at all (`NOTHING TO REVIEW - no architectural layering detected`), stop; the structure lens downweights, it does not impose a layout, auto-creating ADRs, parallel exploration passes, wholesale re-architecture or greenfield layout rewrites (propose the smallest move that removes the named friction), speculative `shared` modules with one or zero consumers.
-
-## Edge cases
-
-Empty repo → `NOTHING TO REVIEW`. No `docs/` → skip glossary/ADR, note. No pattern signals → default `monolith`, note. Single-file path → 0-1 candidates. Featureless scope (script, library internals) → structural candidates unlikely, note it. No pick → end after report.
+No tests/build/lint, numerical scoring, cross-run tracking, perf/security/correctness bugs (→ `/rootcause`), driving the app or proving behaviour (→ `/verify`), wholesale rewrites (propose the smallest move that removes the named friction), speculative `shared` modules with ≤1 consumer, pattern-driven refactors or checklists without a named friction. Recommending interface comments is in scope; writing them is a code mod.
