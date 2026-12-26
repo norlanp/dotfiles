@@ -102,6 +102,10 @@ When structure doesn't match canonical:
 - On conflicting facts, flag High instead of guessing.
 - Never delete docs unless explicitly approved.
 
+## Todo handoff
+
+Findings declined or deferred on user request: append to root `todo.txt` in `/todo-next` entry format - one line per finding naming doc path + fix, indented evidence only when needed to act. Do not duplicate existing items.
+
 ## Output
 
 ```markdown

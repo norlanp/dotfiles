@@ -106,6 +106,10 @@ Design tree, in order (compare two shapes on depth, decisions hidden, error surf
 
 Inline artefacts: new term → the project glossary (create `docs/glossary.md` lazily); sharpened term → update; load-bearing rejection → offer an ADR only if hard-to-reverse + surprising + real trade-off.
 
+## Todo handoff
+
+Only on explicit user request (after report or grilling), append to root `todo.txt` in `/todo-next` entry format: one `-` line stating the change (files + solution), with the hidden decision / constraints as indented detail only when needed. Do not duplicate existing items; no other writes.
+
 ## Stops and notes
 
 - Empty repo or zero source files → `NOTHING TO REVIEW`, stop.

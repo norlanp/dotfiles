@@ -39,6 +39,10 @@ A correction whose rule already exists in `AGENTS.md` or `docs/` but has nothing
 
 Defects and root cause → `/rootcause`. Structure proposals → `/improve-code`. Doc content → `/docs`. Never weaken a verify recipe or test to make a check pass.
 
+## Todo handoff
+
+Follow-ups that cannot land in this change on user request: append to root `todo.txt` in `/todo-next` entry format - action + affected paths, with evidence and reason deferred as indented detail. Do not duplicate existing items.
+
 ## Report
 
 Per class: evidence (paths, commits), level chosen, why higher levels did not work, how the check was proven to fail. No class with two occurrences → `NOTHING TO PREVENT`.

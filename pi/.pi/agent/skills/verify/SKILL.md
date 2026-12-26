@@ -84,6 +84,10 @@ Prove it before handing over: launch, doctor, drive one mapped feature, capture 
 
 If a delegate cannot fix it, report the feature `blocked` with the defect and handoff target; any `blocked` feature makes the run status `needs-correction`. Never weaken the recipe, harness, or app to turn a failure into a pass.
 
+## Todo handoff
+
+Blocked or deferred defects and prerequisites on user request: append to root `todo.txt` in `/todo-next` entry format - actionable step + affected path, with slug and evidence paths as indented detail. Do not duplicate existing items.
+
 ## Proof standards
 
 - Exercise the real user path, not internal setters or test-only endpoints.

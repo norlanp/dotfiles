@@ -42,6 +42,10 @@ CRITICAL, HIGH, and MEDIUM need a verifiable defect. LOW is a suggestion.
 - No preamble, no summary of what changed, no praise, no restating the diff or the code.
 - If nothing is wrong, say so in one line.
 
+## Todo handoff
+
+Findings declined or deferred on user request: append to root `todo.txt` in `/todo-next` entry format - one line per finding with severity + defect + `file:line`, indented detail only when needed to act. Keep `./tmp/review-todo.txt` as the in-session fix worklist; remove handed-off lines. Do not duplicate existing items.
+
 ## Boundaries
 
 Docs go to `/docs`, structure to `/improve-code`, root-cause hunting to `/rootcause`, behaviour proof to `/verify`. No pushing, no amending published commits.

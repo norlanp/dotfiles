@@ -13,6 +13,16 @@ Use root `todo.txt`. Do not search elsewhere or merge files.
 - Under a blocked item, `- unblock: <step>` is actionable; `- BLOCKED: <step> - <reason>` is not
 - Delete completed items. Convert `- [ ]` and `- [~]` to `-`; delete `- [x]`.
 
+## Entry format
+
+Items added by other skills or on user request:
+
+- One `-` line: imperative action + affected paths.
+- Self-contained: a fresh session has no conversation context - no "as discussed" or "above".
+- Indented detail only when needed to act: hidden decision, constraints, evidence path, slug, or commit.
+- One outcome per item; merge duplicates instead of appending.
+- Only add on explicit user request or when a skill defers findings; never mark `*` for work not started.
+
 ## Workflow
 
 1. Change stale `*` to `! blocked: stale in-progress`.

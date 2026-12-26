@@ -30,6 +30,10 @@ Accept: slug, expected state, broken state, evidence for two independent observa
 
 Same area, second defect or second fix for the same friction → after this fix, run `/correct` on that area; it owns the ladder and its commit. Record that it was a repeat.
 
+## Todo handoff
+
+Deferred follow-ups (structural candidate, repeat correction, unfixed item) on user request: append to root `todo.txt` in `/todo-next` entry format - action + files, with root cause and constraints as indented detail. Do not duplicate existing items.
+
 ## Boundaries
 
 - Behaviour proof → `/verify` (re-drive the recipe after the fix).
