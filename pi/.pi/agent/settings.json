@@ -1,11 +1,10 @@
 {
-  "lastChangelogVersion": "1.11.0",
+  "lastChangelogVersion": "1.12.0",
   "defaultProvider": "ollama-cloud",
   "defaultModel": "deepseek-v4.1-flash:1214",
   "packages": [
     "npm:pi-ollama-cloud",
-    "npm:pi-better-sandbox",
-    "npm:pi-subagents"
+    "npm:pi-better-sandbox"
   ],
   "hideThinkingBlock": true,
   "compaction": {
@@ -17,7 +16,8 @@
     }
   },
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-ollama-cloud\",\"scope\":\"user\"}": "0.13.1"
+    "{\"source\":\"npm:pi-ollama-cloud\",\"scope\":\"user\"}": "0.13.1",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0"
   },
   "subagents": {
     "defaultInheritGlobalContext": true,
