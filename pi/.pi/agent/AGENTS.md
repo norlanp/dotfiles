@@ -29,6 +29,18 @@ Skip boilerplate: trivial getters/setters, generated code, thin wrappers.
 
 When refactoring: ensure core requirement tests exist first, verify behavior unchanged after. Delete or update tests for code that intentionally changes.
 
+## Delegation
+
+Top-level session only; subagents don't delegate further.
+
+- Broad search: `scout` before reading code.
+- Change touching >3 files: `worker` with the goal.
+- Independent parts: one subagent each, in parallel.
+- Risky decision or stuck `/rootcause`: `oracle`.
+- One-file lookup or one-line edit: do it yourself.
+- Read only lines a report cites; don't redo its work.
+- Parent keeps decisions, proof, and commits.
+
 ## Safety
 
 - Confirm before: operations outside cwd, system-wide changes, unknown URLs

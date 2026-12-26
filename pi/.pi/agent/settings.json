@@ -4,7 +4,8 @@
   "defaultModel": "deepseek-v4.1-flash:1214",
   "packages": [
     "npm:pi-ollama-cloud",
-    "npm:pi-better-sandbox"
+    "npm:pi-better-sandbox",
+    "npm:pi-subagents"
   ],
   "hideThinkingBlock": true,
   "compaction": {
@@ -17,6 +18,17 @@
   },
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-ollama-cloud\",\"scope\":\"user\"}": "0.13.1"
+  },
+  "subagents": {
+    "defaultInheritGlobalContext": true,
+    "agentOverrides": {
+      "worker": {
+        "inheritSkills": true
+      },
+      "reviewer": {
+        "inheritSkills": true
+      }
+    }
   },
   "piBetterHarness": {
     "sandboxPermissions": {
