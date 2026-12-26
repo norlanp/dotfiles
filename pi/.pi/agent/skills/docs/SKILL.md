@@ -9,6 +9,8 @@ description: Audit and reconcile docs/; use for /docs, broken links, stale docs,
 
 Default: `quick docs/`. If arg 1 is not `quick` or `full`, treat it as `scope`.
 
+Routine updates (a `features.md` row for a new capability, a new glossary term) belong in the working change, not a `/docs` run. Use `/docs` for audits, reconciliation, and contradictions.
+
 ## Canonical Docs
 
 - `docs/features.md`: capabilities and status: `planned`, `active`, `deprecated`, `removed`, `unscoped`

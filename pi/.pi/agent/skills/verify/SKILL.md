@@ -8,6 +8,8 @@ disable-model-invocation: true
 
 `/verify [new|check|list|all] [feature]`
 
+Driving one existing recipe is part of the default change loop, not a `/verify` run. Use `/verify` to create or reconcile the project verification skill.
+
 Single session, interactive, one live instance at a time. The first token is a mode only if it matches one of these:
 
 - `check` (default) - reconcile the project verification skill against source, drive features live, report drift.

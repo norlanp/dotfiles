@@ -50,6 +50,8 @@ Structural: subsystem entry → **Facade**; incompatible seam → **Adapter**; i
 
 Handoff from `/verify`, `/rootcause`, or `/correct`: the named slice and the friction that caused the defect are the scope (treat its files as the path arg); a repeated defect signals a slice that lets the mistake back in - prefer the structural fix that makes it impossible over a patch.
 
+Quick path: when the user names the path or the friction, skip the audit report and numbered pick - go straight to step 4 (grilling) on that candidate.
+
 Path arg → that only. Else count source files (exclude `.git/`, `node_modules/`, `dist/`, `build/`, `vendor/`, lockfiles, generated): ≤500 → whole repo; >500 → `git diff` vs base (`origin/main`, `origin/master`, `main`, `master`; fallback `HEAD~1..HEAD`, then `HEAD`).
 
 ## Exclusions (auto-skip)

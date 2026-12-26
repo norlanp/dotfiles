@@ -11,12 +11,14 @@ description: Systematic root cause analysis. No fixes without investigation
 
 Read-only git allowed (`git diff`, recent commits). No write/destructive git.
 
+Proportional path: a trivial defect with one obvious cause needs one reproduction, one fix, one proof - not the four phases. Use the phases when the cause is unclear, the first fix failed, or the defect recurs.
+
 ## Phases
 
 1. **Investigate** - Read errors fully, reproduce reliably, check recent changes, trace data flow to source
 2. **Analyze** - Find working examples in codebase, compare against broken, list every difference
 3. **Hypothesize** - State one specific hypothesis, test minimally (smallest change, one variable)
-4. **Implement** - Failing test first for meaningful code, single targeted fix, verify no regressions. A user-facing fix is not done until the `/verify` recipe for the affected feature re-drives clean with fresh evidence; hand back with the slug, not a summary.
+4. **Implement** - Failing test first for meaningful code, single targeted fix, verify no regressions. A user-facing fix is not done until the feature's recipe re-drives clean with fresh evidence; if the repo has no recipe, drive the real path. Hand back with the slug, not a summary.
 
 If 3+ fixes fail, STOP and question the architecture. Discuss with user before continuing.
 
