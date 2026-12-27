@@ -10,8 +10,8 @@
   "compaction": {
     "enabled": true,
     "modelOverrides": {
-      "ollama-cloud/deepseek-v4.1-flash:1017": {
-        "reserveTokens": 928576
+      "ollama-cloud/deepseek-v4.1-flash:1214": {
+        "reserveTokens": 848576
       }
     }
   },
